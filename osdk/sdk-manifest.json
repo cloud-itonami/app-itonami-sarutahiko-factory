@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sarutahiko-factory-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiSarutahikoFactory",
+  "ontologySha256": "382a58a82d04a8a2940b3f1036cb2b359dd6dc7ca5126255765e556058388753",
+  "ontologyMetadataSha256": "c3f4f2d757daf17262c5d0aa83fc0ef81b20bef5bf6b05a1474db783ce82003e",
+  "sdkTreeSha256": "6d0b537bb20459b9c865b3128fcc6e8ac41ef79865b093a715d3a80004830dc7",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "d935584a3855490c0a42f807ceef8d0b7beb26b22051e7533b80b69adf23a91d"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "c44874cea3b86d5eac30ce88ca192e8e1f47b664ed566481f3e69053e43f791e"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "56a32342923f11058291d5eaee6c7448adfcf552ce952e91aaae7a1fad902ebb"
+    },
+    {
+      "path": "sdk/ontology/actions/advanceConstructionPhase.ts",
+      "sha256": "a1673f8fff2d270990f917b6a1d4a4c4e54581a8152ea3fced35f80b51e0e2d4"
+    },
+    {
+      "path": "sdk/ontology/actions/commissionFactoryZone.ts",
+      "sha256": "6d440c122dda96d3d28ecae0bbe9926ae195b4a9a108a429d91303df6fe2f99b"
+    },
+    {
+      "path": "sdk/ontology/actions/initiateProductionOrder.ts",
+      "sha256": "effc7414b4bd8e39c73e3f4d09412951029863de53578857b145b47911291f8d"
+    },
+    {
+      "path": "sdk/ontology/actions/logEngineeringClash.ts",
+      "sha256": "13fccbdf45b0e3014d6c23fe2f0523e77eb25f09eb597f154ab4670306c8eb24"
+    },
+    {
+      "path": "sdk/ontology/actions/registerAssemblyRobot.ts",
+      "sha256": "b6b1741ff70954b43d665372c6301f3bd56915cc99662432f41120306f7bb979"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "8aec34b7b94debb188d8cdc73a4b2c5c775a64d9a448bf32c4043a9cb8fcc8df"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "acac25016d07fb9e9bed89b9c10788a04894356365e43e4b6c3601b5d80522aa"
+    },
+    {
+      "path": "sdk/ontology/objects/AssemblyRobot.ts",
+      "sha256": "d5ec44fff14ed2499bf50323dbc61748ddea6e42ed416ef8af3df4fa4101d1c5"
+    },
+    {
+      "path": "sdk/ontology/objects/ConstructionOrder.ts",
+      "sha256": "bede6027163c93873083d48bccf3d259f83dd34a17c949110aa1341a4cb65b28"
+    },
+    {
+      "path": "sdk/ontology/objects/EngineeringClash.ts",
+      "sha256": "9dfb88615eb21130ada13b5782fdefd152adedd4aa807b10ed7fe0fd736aba5d"
+    },
+    {
+      "path": "sdk/ontology/objects/FactoryZone.ts",
+      "sha256": "fdf9d3681675c6426c6724c9c401a5620080fd21820d3f5ad27345b0f9a142a8"
+    },
+    {
+      "path": "sdk/ontology/objects/ProductionOrder.ts",
+      "sha256": "4fbbdacce8cee9f881d7c50c53929691b55dee855b56934028d4789ebd66d343"
+    },
+    {
+      "path": "sdk/ontology/objects/ProductionStation.ts",
+      "sha256": "6279556db8cd2c0cfb533287aefca055f160a45021feafa6e901283231daad0b"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
