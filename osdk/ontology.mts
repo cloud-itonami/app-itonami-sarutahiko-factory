@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-sarutahiko-factory under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objFactoryZone = defineObject({
   apiName: "FactoryZone",
   displayName: "Factory Zone",
   pluralDisplayName: "Factory Zones",
-  description: "A physical zone within the Sarutahiko assembly plant, such as the chassis bay, cab shop, or paint line.",
+  description: "A physical zone or building within the Sarutahiko assembly plant, including MEP and site layout data.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,64 +136,17 @@ export const objFactoryZone = defineObject({
     entityId: str(),
     zoneCode: str(),
     zoneName: str(),
-    floorAreaSqM: dbl(),
-    ceilingHeightM: dbl(),
-    isActive: bool(),
+    buildingType: str(),
+    grossFloorArea: dbl(),
     commissionedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAssemblyRobot = defineObject({
-  apiName: "AssemblyRobot",
-  displayName: "Assembly Robot",
-  pluralDisplayName: "Assembly Robots",
-  description: "A robot in the Sarutahiko plant roster, including the 積込ロボット (loading robot) and other assembly units.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    robotCode: str(),
-    robotName: str(),
-    robotType: str(),
-    payloadCapacityKg: dbl(),
-    isOperational: bool(),
-    lastMaintenanceAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objProductionOrder = defineObject({
-  apiName: "ProductionOrder",
-  displayName: "Production Order",
-  pluralDisplayName: "Production Orders",
-  description: "A production order for a Sarutahiko Class-8 cargo truck, tracking the build from chassis to finished vehicle.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    orderNumber: str(),
-    truckVin: str(),
-    chassisSpec: str(),
-    cabConfiguration: str(),
-    priorityLevel: int(),
-    targetCompletionDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,22 +156,81 @@ export const objConstructionOrder = defineObject({
   apiName: "ConstructionOrder",
   displayName: "Construction Order",
   pluralDisplayName: "Construction Orders",
-  description: "A 4D construction-sequence step in the plant build-out, following the giemon-factory playback pattern.",
+  description: "A 4D-BIM construction sequence order governing the phased build-out of factory zones.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sequenceIndex: int(),
-    phaseName: str(),
+    orderCode: str(),
+    phase: str(),
     plannedStartDate: ts(),
     plannedEndDate: ts(),
     actualStartDate: ts(),
-    isPhaseComplete: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    completionPercent: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objProductionOrder = defineObject({
+  apiName: "ProductionOrder",
+  displayName: "Production Order",
+  pluralDisplayName: "Production Orders",
+  description: "An order to produce a specific quantity of Sarutahiko Class-8 cargo trucks on the assembly line.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    orderCode: str(),
+    truckModel: str(),
+    quantity: int(),
+    unitsCompleted: int(),
+    initiatedAt: ts(),
+    targetCompletionDate: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAssemblyRobot = defineObject({
+  apiName: "AssemblyRobot",
+  displayName: "Assembly Robot",
+  pluralDisplayName: "Assembly Robots",
+  description: "A robot in the factory roster, including the 積込ロボット (finished-truck loading robot) and other assembly units.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    robotCode: str(),
+    robotType: str(),
+    assignedStation: str(),
+    operationalHours: dbl(),
+    lastMaintenanceAt: ts(),
+    isOperational: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,22 +240,25 @@ export const objEngineeringClash = defineObject({
   apiName: "EngineeringClash",
   displayName: "Engineering Clash",
   pluralDisplayName: "Engineering Clashs",
-  description: "An engineering clash record identifying spatial conflicts between building elements, MEP systems, or structural components.",
+  description: "A recorded clash between construction elements or MEP systems detected during the 4D construction sequence.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    clashId: str(),
-    clashType: str(),
-    severity: int(),
-    elementAref: str(),
-    elementBref: str(),
+    clashCode: str(),
+    severity: str(),
+    detectedAt: ts(),
+    resolvedAt: ts(),
+    affectedZoneCode: str(),
     isResolved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -209,7 +268,7 @@ export const objProductionStation = defineObject({
   apiName: "ProductionStation",
   displayName: "Production Station",
   pluralDisplayName: "Production Stations",
-  description: "A station on the Sarutahiko production line where a specific assembly operation is performed.",
+  description: "A station along the Sarutahiko truck assembly production line with schedule and capacity data.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -217,35 +276,85 @@ export const objProductionStation = defineObject({
     entityId: str(),
     stationCode: str(),
     stationName: str(),
-    cycleTimeSec: int(),
-    assignedRobotCode: str(),
-    isOnline: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    cycleTimeSeconds: int(),
+    capacityPerHour: int(),
+    lastCalibratedAt: ts(),
+    isCalibrated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkZoneContainsRobot = defineLink({
-  apiName: "zoneContainsRobot",
+export const linkZoneContainsStation = defineLink({
+  apiName: "zoneContainsStation",
   one: {
     object: objFactoryZone,
     metadata: {
-      apiName: "robots",
-      displayName: "robots",
-      pluralDisplayName: "robots",
+      apiName: "stations",
+      displayName: "stations",
+      pluralDisplayName: "stations",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAssemblyRobot,
+    object: objProductionStation,
     metadata: {
       apiName: "zone",
       displayName: "zone",
       pluralDisplayName: "zone",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkConstructionOrderCoversZone = defineLink({
+  apiName: "constructionOrderCoversZone",
+  one: {
+    object: objConstructionOrder,
+    metadata: {
+      apiName: "coveredZones",
+      displayName: "coveredZones",
+      pluralDisplayName: "coveredZones",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFactoryZone,
+    metadata: {
+      apiName: "constructionOrder",
+      displayName: "constructionOrder",
+      pluralDisplayName: "constructionOrder",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkProductionOrderAssignedToStation = defineLink({
+  apiName: "productionOrderAssignedToStation",
+  one: {
+    object: objProductionOrder,
+    metadata: {
+      apiName: "stations",
+      displayName: "stations",
+      pluralDisplayName: "stations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProductionStation,
+    metadata: {
+      apiName: "productionOrder",
+      displayName: "productionOrder",
+      pluralDisplayName: "productionOrder",
       visibility: "NORMAL",
     },
   },
@@ -275,65 +384,19 @@ export const linkRobotAssignedToStation = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkStationProcessesOrder = defineLink({
-  apiName: "stationProcessesOrder",
-  one: {
-    object: objProductionStation,
-    metadata: {
-      apiName: "orders",
-      displayName: "orders",
-      pluralDisplayName: "orders",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objProductionOrder,
-    metadata: {
-      apiName: "station",
-      displayName: "station",
-      pluralDisplayName: "station",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkConstructionPhaseCoversZone = defineLink({
-  apiName: "constructionPhaseCoversZone",
-  one: {
-    object: objConstructionOrder,
-    metadata: {
-      apiName: "zones",
-      displayName: "zones",
-      pluralDisplayName: "zones",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFactoryZone,
-    metadata: {
-      apiName: "constructionPhase",
-      displayName: "constructionPhase",
-      pluralDisplayName: "constructionPhase",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkClashInvolvesZone = defineLink({
-  apiName: "clashInvolvesZone",
+export const linkClashAffectsConstructionOrder = defineLink({
+  apiName: "clashAffectsConstructionOrder",
   one: {
     object: objEngineeringClash,
     metadata: {
-      apiName: "zones",
-      displayName: "zones",
-      pluralDisplayName: "zones",
+      apiName: "constructionOrders",
+      displayName: "constructionOrders",
+      pluralDisplayName: "constructionOrders",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objFactoryZone,
+    object: objConstructionOrder,
     metadata: {
       apiName: "clash",
       displayName: "clash",
@@ -344,17 +407,63 @@ export const linkClashInvolvesZone = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionRegisterAssemblyRobot = defineCreateObjectAction({
-  objectType: objAssemblyRobot,
-  apiName: "register-assembly-robot",
-  displayName: "Register Assembly Robot",
-  description: "Registers a new robot into the Sarutahiko plant roster with payload capacity and operational status.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "sarutahikoFactoryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "sarutahikoFactoryGovernedRecords",
+      displayName: "sarutahikoFactoryGovernedRecords",
+      pluralDisplayName: "sarutahikoFactoryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFactoryZone,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "sarutahikoFactoryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "sarutahikoFactoryDomainItems",
+      displayName: "sarutahikoFactoryDomainItems",
+      pluralDisplayName: "sarutahikoFactoryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFactoryZone,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionCommissionFactoryZone = defineCreateObjectAction({
+  objectType: objFactoryZone,
+  apiName: "commission-factory-zone",
+  displayName: "Commission Factory Zone",
+  description: "Marks a factory zone as commissioned and sets the commissionedAt timestamp, making it available for construction and production activities.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    robotCode: reqStr(),
-    robotName: reqStr(),
-    robotType: reqStr(),
+    zoneCode: reqStr(),
+    zoneName: reqStr(),
+    buildingType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -367,13 +476,13 @@ export const actionInitiateProductionOrder = defineCreateObjectAction({
   objectType: objProductionOrder,
   apiName: "initiate-production-order",
   displayName: "Initiate Production Order",
-  description: "Creates a new production order for a Sarutahiko Class-8 cargo truck with chassis and cab specifications.",
+  description: "Creates or activates a production order for a specified quantity of Sarutahiko Class-8 cargo trucks, setting the initiatedAt timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    orderNumber: reqStr(),
-    truckVin: reqStr(),
-    chassisSpec: reqStr(),
+    orderCode: reqStr(),
+    truckModel: reqStr(),
+    quantity: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,17 +491,17 @@ export const actionInitiateProductionOrder = defineCreateObjectAction({
   },
 });
 
-export const actionAdvanceConstructionPhase = defineCreateObjectAction({
-  objectType: objConstructionOrder,
-  apiName: "advance-construction-phase",
-  displayName: "Advance Construction Phase",
-  description: "Marks a 4D construction-sequence phase as started or completed, updating actual timestamps.",
+export const actionRegisterAssemblyRobot = defineCreateObjectAction({
+  objectType: objAssemblyRobot,
+  apiName: "register-assembly-robot",
+  displayName: "Register Assembly Robot",
+  description: "Registers a new assembly robot into the factory roster, assigning it to a production station and marking it operational.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sequenceIndex: reqInt(),
-    phaseName: reqStr(),
-    plannedStartDate: reqTs(),
+    robotCode: reqStr(),
+    robotType: reqStr(),
+    assignedStation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -405,13 +514,13 @@ export const actionLogEngineeringClash = defineCreateObjectAction({
   objectType: objEngineeringClash,
   apiName: "log-engineering-clash",
   displayName: "Log Engineering Clash",
-  description: "Records a newly detected spatial clash between building elements with severity and element references.",
+  description: "Records a newly detected engineering clash between construction elements or MEP systems, linking it to the affected construction order.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    clashId: reqStr(),
-    clashType: reqStr(),
-    severity: reqInt(),
+    clashCode: reqStr(),
+    severity: reqStr(),
+    detectedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,17 +529,17 @@ export const actionLogEngineeringClash = defineCreateObjectAction({
   },
 });
 
-export const actionCommissionFactoryZone = defineCreateObjectAction({
-  objectType: objFactoryZone,
-  apiName: "commission-factory-zone",
-  displayName: "Commission Factory Zone",
-  description: "Sets a factory zone to operational status and records the commissioning timestamp.",
+export const actionAdvanceConstructionPhase = defineCreateObjectAction({
+  objectType: objConstructionOrder,
+  apiName: "advance-construction-phase",
+  displayName: "Advance Construction Phase",
+  description: "Advances the construction order to the next phase, updating the phase field and recording the actual start timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    zoneCode: reqStr(),
-    zoneName: reqStr(),
-    floorAreaSqM: reqDbl(),
+    orderCode: reqStr(),
+    phase: reqStr(),
+    plannedStartDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FactoryZone } from './FactoryZone.js';
 import type { ProductionStation } from './ProductionStation.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,6 +17,8 @@ import type {
 
 export namespace AssemblyRobot {
   export type PropertyKeys =
+    | 'assignedStation'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -25,19 +26,31 @@ export namespace AssemblyRobot {
     | 'governanceStatus'
     | 'isOperational'
     | 'lastMaintenanceAt'
-    | 'payloadCapacityKg'
+    | 'ontologyVerificationState'
+    | 'operationalHours'
+    | 'repositoryAnchorId'
     | 'robotCode'
-    | 'robotName'
     | 'robotType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly stations: ProductionStation.ObjectSet;
-    readonly zone: $SingleLinkAccessor<FactoryZone>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssignedStation'
+     */
+    readonly assignedStation: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,21 +96,27 @@ export namespace AssemblyRobot {
     /**
      *   property status: active
      *
-     *   display name: 'PayloadCapacityKg'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly payloadCapacityKg: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OperationalHours'
+     */
+    readonly operationalHours: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RobotCode'
      */
     readonly robotCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RobotName'
-     */
-    readonly robotName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +165,7 @@ export interface AssemblyRobot extends $ObjectTypeDefinition {
     strictProps: AssemblyRobot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AssemblyRobot';
-    description: 'A robot in the Sarutahiko plant roster, including the 積込ロボット (loading robot) and other assembly units.';
+    description: 'A robot in the factory roster, including the 積込ロボット (finished-truck loading robot) and other assembly units.';
     displayName: 'Assembly Robot';
     icon: {
       type: 'blueprint';
@@ -155,19 +174,30 @@ export interface AssemblyRobot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       stations: $ObjectMetadata.Link<ProductionStation, true>;
-      zone: $ObjectMetadata.Link<FactoryZone, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssignedStation'
+       */
+      assignedStation: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,21 +243,27 @@ export interface AssemblyRobot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PayloadCapacityKg'
+       *   display name: 'OntologyVerificationState'
        */
-      payloadCapacityKg: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OperationalHours'
+       */
+      operationalHours: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RobotCode'
        */
       robotCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RobotName'
-       */
-      robotName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

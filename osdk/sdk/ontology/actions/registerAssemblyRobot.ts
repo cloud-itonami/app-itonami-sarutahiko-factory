@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerAssemblyRobot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    assignedStation: {
+      displayName: 'AssignedStation';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,20 +65,26 @@ export namespace registerAssemblyRobot {
       nullable: true;
       type: 'timestamp';
     };
-    payloadCapacityKg: {
-      displayName: 'PayloadCapacityKg';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    operationalHours: {
+      displayName: 'OperationalHours';
       multiplicity: false;
       nullable: true;
       type: 'double';
     };
-    robotCode: {
-      displayName: 'RobotCode';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    robotName: {
-      displayName: 'RobotName';
+    robotCode: {
+      displayName: 'RobotCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,9 +110,13 @@ export namespace registerAssemblyRobot {
   };
 
   /**
-   * Registers a new robot into the Sarutahiko plant roster with payload capacity and operational status.
+   * Registers a new assembly robot into the factory roster, assigning it to a production station and marking it operational.
    */
   export interface Params {
+    readonly assignedStation: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -109,11 +131,13 @@ export namespace registerAssemblyRobot {
 
     readonly lastMaintenanceAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly payloadCapacityKg?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly operationalHours?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly robotCode: ActionParam.PrimitiveType<'string'>;
-
-    readonly robotName: ActionParam.PrimitiveType<'string'>;
 
     readonly robotType: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +149,7 @@ export namespace registerAssemblyRobot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new robot into the Sarutahiko plant roster with payload capacity and operational status.
+     * Registers a new assembly robot into the factory roster, assigning it to a production station and marking it operational.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerAssemblyRobot.Params,
@@ -140,12 +164,14 @@ export namespace registerAssemblyRobot {
 }
 
 /**
- * Registers a new robot into the Sarutahiko plant roster with payload capacity and operational status.
+ * Registers a new assembly robot into the factory roster, assigning it to a production station and marking it operational.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} assignedStation
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -153,9 +179,10 @@ export namespace registerAssemblyRobot {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isOperational]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastMaintenanceAt]
- * @param {ActionParam.PrimitiveType<"double">} [payloadCapacityKg]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} [operationalHours]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} robotCode
- * @param {ActionParam.PrimitiveType<"string">} robotName
  * @param {ActionParam.PrimitiveType<"string">} robotType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +190,7 @@ export namespace registerAssemblyRobot {
 export interface registerAssemblyRobot extends ActionDefinition<registerAssemblyRobot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerAssemblyRobot';
-    description: 'Registers a new robot into the Sarutahiko plant roster with payload capacity and operational status.';
+    description: 'Registers a new assembly robot into the factory roster, assigning it to a production station and marking it operational.';
     displayName: 'Register Assembly Robot';
     modifiedEntities: {
       AssemblyRobot: {

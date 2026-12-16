@@ -11,16 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateProductionOrder {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cabConfiguration: {
-      displayName: 'CabConfiguration';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'string';
-    };
-    chassisSpec: {
-      displayName: 'ChassisSpec';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
     createdAt: {
@@ -53,17 +47,35 @@ export namespace initiateProductionOrder {
       nullable: false;
       type: 'string';
     };
-    orderNumber: {
-      displayName: 'OrderNumber';
+    initiatedAt: {
+      displayName: 'InitiatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    orderCode: {
+      displayName: 'OrderCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    priorityLevel: {
-      displayName: 'PriorityLevel';
+    quantity: {
+      displayName: 'Quantity';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     targetCompletionDate: {
       displayName: 'TargetCompletionDate';
@@ -71,11 +83,17 @@ export namespace initiateProductionOrder {
       nullable: true;
       type: 'timestamp';
     };
-    truckVin: {
-      displayName: 'TruckVin';
+    truckModel: {
+      displayName: 'TruckModel';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    unitsCompleted: {
+      displayName: 'UnitsCompleted';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +110,10 @@ export namespace initiateProductionOrder {
   };
 
   /**
-   * Creates a new production order for a Sarutahiko Class-8 cargo truck with chassis and cab specifications.
+   * Creates or activates a production order for a specified quantity of Sarutahiko Class-8 cargo trucks, setting the initiatedAt timestamp.
    */
   export interface Params {
-    readonly cabConfiguration?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly chassisSpec: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,13 +125,21 @@ export namespace initiateProductionOrder {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly orderNumber: ActionParam.PrimitiveType<'string'>;
+    readonly initiatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly priorityLevel?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly orderCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly quantity: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly targetCompletionDate?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly truckVin: ActionParam.PrimitiveType<'string'>;
+    readonly truckModel: ActionParam.PrimitiveType<'string'>;
+
+    readonly unitsCompleted?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace initiateProductionOrder {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new production order for a Sarutahiko Class-8 cargo truck with chassis and cab specifications.
+     * Creates or activates a production order for a specified quantity of Sarutahiko Class-8 cargo trucks, setting the initiatedAt timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateProductionOrder.Params,
@@ -140,30 +164,33 @@ export namespace initiateProductionOrder {
 }
 
 /**
- * Creates a new production order for a Sarutahiko Class-8 cargo truck with chassis and cab specifications.
+ * Creates or activates a production order for a specified quantity of Sarutahiko Class-8 cargo trucks, setting the initiatedAt timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [cabConfiguration]
- * @param {ActionParam.PrimitiveType<"string">} chassisSpec
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} orderNumber
- * @param {ActionParam.PrimitiveType<"integer">} [priorityLevel]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [initiatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} orderCode
+ * @param {ActionParam.PrimitiveType<"integer">} quantity
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [targetCompletionDate]
- * @param {ActionParam.PrimitiveType<"string">} truckVin
+ * @param {ActionParam.PrimitiveType<"string">} truckModel
+ * @param {ActionParam.PrimitiveType<"integer">} [unitsCompleted]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateProductionOrder extends ActionDefinition<initiateProductionOrder.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateProductionOrder';
-    description: 'Creates a new production order for a Sarutahiko Class-8 cargo truck with chassis and cab specifications.';
+    description: 'Creates or activates a production order for a specified quantity of Sarutahiko Class-8 cargo trucks, setting the initiatedAt timestamp.';
     displayName: 'Initiate Production Order';
     modifiedEntities: {
       ProductionOrder: {

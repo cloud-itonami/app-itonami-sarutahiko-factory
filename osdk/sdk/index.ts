@@ -15,6 +15,8 @@ export {
   ConstructionOrder,
   EngineeringClash,
   FactoryZone,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   ProductionOrder,
   ProductionStation,
 } from './ontology/objects.js';

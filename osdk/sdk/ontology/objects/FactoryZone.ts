@@ -1,9 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AssemblyRobot } from './AssemblyRobot.js';
+import type { ProductionStation } from './ProductionStation.js';
 import type { ConstructionOrder } from './ConstructionOrder.js';
-import type { EngineeringClash } from './EngineeringClash.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,33 +20,43 @@ import type {
 
 export namespace FactoryZone {
   export type PropertyKeys =
-    | 'ceilingHeightM'
+    | 'buildingType'
+    | 'canonicalTargetId'
     | 'commissionedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'floorAreaSqM'
     | 'governanceStatus'
+    | 'grossFloorArea'
     | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'zoneCode'
     | 'zoneName';
 
   export interface Links {
-    readonly clash: $SingleLinkAccessor<EngineeringClash>;
-    readonly constructionPhase: $SingleLinkAccessor<ConstructionOrder>;
-    readonly robots: AssemblyRobot.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly constructionOrder: $SingleLinkAccessor<ConstructionOrder>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly stations: ProductionStation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CeilingHeightM'
+     *   display name: 'BuildingType'
      */
-    readonly ceilingHeightM: $PropType['double'] | undefined;
+    readonly buildingType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,21 +90,33 @@ export namespace FactoryZone {
     /**
      *   property status: active
      *
-     *   display name: 'FloorAreaSqM'
-     */
-    readonly floorAreaSqM: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'GrossFloorArea'
+     */
+    readonly grossFloorArea: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'IsActive'
      */
     readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +171,7 @@ export interface FactoryZone extends $ObjectTypeDefinition {
     strictProps: FactoryZone.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FactoryZone';
-    description: 'A physical zone within the Sarutahiko assembly plant, such as the chassis bay, cab shop, or paint line.';
+    description: 'A physical zone or building within the Sarutahiko assembly plant, including MEP and site layout data.';
     displayName: 'Factory Zone';
     icon: {
       type: 'blueprint';
@@ -157,15 +180,16 @@ export interface FactoryZone extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      clash: $ObjectMetadata.Link<EngineeringClash, false>;
-      constructionPhase: $ObjectMetadata.Link<ConstructionOrder, false>;
-      robots: $ObjectMetadata.Link<AssemblyRobot, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      constructionOrder: $ObjectMetadata.Link<ConstructionOrder, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      stations: $ObjectMetadata.Link<ProductionStation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,9 +198,15 @@ export interface FactoryZone extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CeilingHeightM'
+       *   display name: 'BuildingType'
        */
-      ceilingHeightM: $PropertyDef<'double', 'nullable', 'single'>;
+      buildingType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,21 +240,33 @@ export interface FactoryZone extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FloorAreaSqM'
-       */
-      floorAreaSqM: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'GrossFloorArea'
+       */
+      grossFloorArea: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'IsActive'
        */
       isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

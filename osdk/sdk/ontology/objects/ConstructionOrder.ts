@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FactoryZone } from './FactoryZone.js';
+import type { EngineeringClash } from './EngineeringClash.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,21 +19,25 @@ import type {
 export namespace ConstructionOrder {
   export type PropertyKeys =
     | 'actualStartDate'
+    | 'canonicalTargetId'
+    | 'completionPercent'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPhaseComplete'
-    | 'phaseName'
+    | 'ontologyVerificationState'
+    | 'orderCode'
+    | 'phase'
     | 'plannedEndDate'
     | 'plannedStartDate'
-    | 'sequenceIndex'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly zones: FactoryZone.ObjectSet;
+    readonly clash: $SingleLinkAccessor<EngineeringClash>;
+    readonly coveredZones: FactoryZone.ObjectSet;
   }
 
   export interface Props {
@@ -42,6 +47,18 @@ export namespace ConstructionOrder {
      *   display name: 'ActualStartDate'
      */
     readonly actualStartDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletionPercent'
+     */
+    readonly completionPercent: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -75,15 +92,21 @@ export namespace ConstructionOrder {
     /**
      *   property status: active
      *
-     *   display name: 'IsPhaseComplete'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPhaseComplete: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseName'
+     *   display name: 'OrderCode'
      */
-    readonly phaseName: $PropType['string'] | undefined;
+    readonly orderCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Phase'
+     */
+    readonly phase: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +122,9 @@ export namespace ConstructionOrder {
     /**
      *   property status: active
      *
-     *   display name: 'SequenceIndex'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sequenceIndex: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +167,7 @@ export interface ConstructionOrder extends $ObjectTypeDefinition {
     strictProps: ConstructionOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ConstructionOrder';
-    description: 'A 4D construction-sequence step in the plant build-out, following the giemon-factory playback pattern.';
+    description: 'A 4D-BIM construction sequence order governing the phased build-out of factory zones.';
     displayName: 'Construction Order';
     icon: {
       type: 'blueprint';
@@ -153,13 +176,14 @@ export interface ConstructionOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      zones: $ObjectMetadata.Link<FactoryZone, true>;
+      clash: $ObjectMetadata.Link<EngineeringClash, false>;
+      coveredZones: $ObjectMetadata.Link<FactoryZone, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,6 +195,18 @@ export interface ConstructionOrder extends $ObjectTypeDefinition {
        *   display name: 'ActualStartDate'
        */
       actualStartDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletionPercent'
+       */
+      completionPercent: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,15 +240,21 @@ export interface ConstructionOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPhaseComplete'
+       *   display name: 'OntologyVerificationState'
        */
-      isPhaseComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseName'
+       *   display name: 'OrderCode'
        */
-      phaseName: $PropertyDef<'string', 'nullable', 'single'>;
+      orderCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Phase'
+       */
+      phase: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,9 +270,9 @@ export interface ConstructionOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SequenceIndex'
+       *   display name: 'RepositoryAnchorId'
        */
-      sequenceIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
