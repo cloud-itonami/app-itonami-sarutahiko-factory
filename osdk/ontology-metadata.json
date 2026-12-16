@@ -2,7 +2,7 @@
   "actionTypes": {
     "advance-construction-phase": {
       "apiName": "advance-construction-phase",
-      "description": "Marks a 4D construction-sequence phase as started or completed, updating actual timestamps.",
+      "description": "Advances the construction order to the next phase, updating the phase field and recording the actual start timestamp.",
       "displayName": "Advance Construction Phase",
       "operations": [
         {
@@ -17,6 +17,24 @@
           },
           "description": "",
           "displayName": "ActualStartDate",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completionPercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CompletionPercent",
           "required": false,
           "typeClasses": []
         },
@@ -109,21 +127,30 @@
             }
           }
         },
-        "isPhaseComplete": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPhaseComplete",
-          "required": false,
-          "typeClasses": []
-        },
-        "phaseName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PhaseName",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "orderCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OrderCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "phase": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Phase",
           "required": true,
           "typeClasses": []
         },
@@ -145,13 +172,13 @@
           "required": true,
           "typeClasses": []
         },
-        "sequenceIndex": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SequenceIndex",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -178,7 +205,7 @@
     },
     "commission-factory-zone": {
       "apiName": "commission-factory-zone",
-      "description": "Sets a factory zone to operational status and records the commissioning timestamp.",
+      "description": "Marks a factory zone as commissioned and sets the commissionedAt timestamp, making it available for construction and production activities.",
       "displayName": "Commission Factory Zone",
       "operations": [
         {
@@ -187,12 +214,21 @@
         }
       ],
       "parameters": {
-        "ceilingHeightM": {
+        "buildingType": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CeilingHeightM",
+          "displayName": "BuildingType",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -259,15 +295,6 @@
             }
           }
         },
-        "floorAreaSqM": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "FloorAreaSqM",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -303,12 +330,39 @@
             }
           }
         },
+        "grossFloorArea": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "GrossFloorArea",
+          "required": false,
+          "typeClasses": []
+        },
         "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -354,7 +408,7 @@
     },
     "initiate-production-order": {
       "apiName": "initiate-production-order",
-      "description": "Creates a new production order for a Sarutahiko Class-8 cargo truck with chassis and cab specifications.",
+      "description": "Creates or activates a production order for a specified quantity of Sarutahiko Class-8 cargo trucks, setting the initiatedAt timestamp.",
       "displayName": "Initiate Production Order",
       "operations": [
         {
@@ -363,22 +417,13 @@
         }
       ],
       "parameters": {
-        "cabConfiguration": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CabConfiguration",
+          "displayName": "CanonicalTargetId",
           "required": false,
-          "typeClasses": []
-        },
-        "chassisSpec": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ChassisSpec",
-          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -470,21 +515,48 @@
             }
           }
         },
-        "orderNumber": {
+        "initiatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "InitiatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OrderNumber",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "orderCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OrderCode",
           "required": true,
           "typeClasses": []
         },
-        "priorityLevel": {
+        "quantity": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "PriorityLevel",
+          "displayName": "Quantity",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -497,13 +569,22 @@
           "required": false,
           "typeClasses": []
         },
-        "truckVin": {
+        "truckModel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TruckVin",
+          "displayName": "TruckModel",
           "required": true,
+          "typeClasses": []
+        },
+        "unitsCompleted": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "UnitsCompleted",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -530,7 +611,7 @@
     },
     "log-engineering-clash": {
       "apiName": "log-engineering-clash",
-      "description": "Records a newly detected spatial clash between building elements with severity and element references.",
+      "description": "Records a newly detected engineering clash between construction elements or MEP systems, linking it to the affected construction order.",
       "displayName": "Log Engineering Clash",
       "operations": [
         {
@@ -539,21 +620,30 @@
         }
       ],
       "parameters": {
-        "clashId": {
+        "affectedZoneCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ClashId",
-          "required": true,
+          "displayName": "AffectedZoneCode",
+          "required": false,
           "typeClasses": []
         },
-        "clashType": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ClashType",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "clashCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ClashCode",
           "required": true,
           "typeClasses": []
         },
@@ -566,6 +656,15 @@
           "required": true,
           "typeClasses": []
         },
+        "detectedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DetectedAt",
+          "required": true,
+          "typeClasses": []
+        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
@@ -573,24 +672,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "elementAref": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ElementAref",
-          "required": false,
-          "typeClasses": []
-        },
-        "elementBref": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ElementBref",
-          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -673,9 +754,36 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolvedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResolvedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "severity": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
           "displayName": "Severity",
@@ -706,7 +814,7 @@
     },
     "register-assembly-robot": {
       "apiName": "register-assembly-robot",
-      "description": "Registers a new robot into the Sarutahiko plant roster with payload capacity and operational status.",
+      "description": "Registers a new assembly robot into the factory roster, assigning it to a production station and marking it operational.",
       "displayName": "Register Assembly Robot",
       "operations": [
         {
@@ -715,6 +823,24 @@
         }
       ],
       "parameters": {
+        "assignedStation": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AssignedStation",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -822,12 +948,30 @@
           "required": false,
           "typeClasses": []
         },
-        "payloadCapacityKg": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "operationalHours": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "PayloadCapacityKg",
+          "displayName": "OperationalHours",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -837,15 +981,6 @@
           },
           "description": "",
           "displayName": "RobotCode",
-          "required": true,
-          "typeClasses": []
-        },
-        "robotName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RobotName",
           "required": true,
           "typeClasses": []
         },
@@ -883,117 +1018,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-sarutahiko-factory under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AssemblyRobot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1001,15 +1128,6 @@
         }
       },
       "linkTypes": [
-        {
-          "apiName": "zone",
-          "cardinality": "ONE",
-          "displayName": "zone",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FactoryZone.zone-contains-robot.AssemblyRobot",
-          "objectTypeApiName": "FactoryZone",
-          "status": "ACTIVE"
-        },
         {
           "apiName": "stations",
           "cardinality": "MANY",
@@ -1023,7 +1141,7 @@
         "aliases": [],
         "apiName": "AssemblyRobot",
         "datasources": [],
-        "description": "A robot in the Sarutahiko plant roster, including the 積込ロボット (loading robot) and other assembly units.",
+        "description": "A robot in the factory roster, including the 積込ロボット (finished-truck loading robot) and other assembly units.",
         "displayName": "Assembly Robot",
         "icon": {
           "color": "#2D72D2",
@@ -1033,6 +1151,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "assignedStation": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AssignedStation",
+            "rid": "ri.AssemblyRobot.assignedStation",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AssemblyRobot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1117,12 +1259,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payloadCapacityKg": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AssemblyRobot.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "operationalHours": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "PayloadCapacityKg",
-            "rid": "ri.AssemblyRobot.payloadCapacityKg",
+            "displayName": "OperationalHours",
+            "rid": "ri.AssemblyRobot.operationalHours",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AssemblyRobot.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1135,18 +1301,6 @@
             },
             "displayName": "RobotCode",
             "rid": "ri.AssemblyRobot.robotCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "robotName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "RobotName",
-            "rid": "ri.AssemblyRobot.robotName",
             "status": {
               "type": "active"
             },
@@ -1199,7 +1353,7 @@
     "ConstructionOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1208,11 +1362,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "zones",
+          "apiName": "coveredZones",
           "cardinality": "MANY",
-          "displayName": "zones",
-          "linkTypeRid": "ri.ConstructionOrder.construction-phase-covers-zone.FactoryZone",
+          "displayName": "coveredZones",
+          "linkTypeRid": "ri.ConstructionOrder.construction-order-covers-zone.FactoryZone",
           "objectTypeApiName": "FactoryZone",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "clash",
+          "cardinality": "ONE",
+          "displayName": "clash",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.EngineeringClash.clash-affects-construction-order.ConstructionOrder",
+          "objectTypeApiName": "EngineeringClash",
           "status": "ACTIVE"
         }
       ],
@@ -1220,7 +1383,7 @@
         "aliases": [],
         "apiName": "ConstructionOrder",
         "datasources": [],
-        "description": "A 4D construction-sequence step in the plant build-out, following the giemon-factory playback pattern.",
+        "description": "A 4D-BIM construction sequence order governing the phased build-out of factory zones.",
         "displayName": "Construction Order",
         "icon": {
           "color": "#2D72D2",
@@ -1236,6 +1399,30 @@
             },
             "displayName": "ActualStartDate",
             "rid": "ri.ConstructionOrder.actualStartDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ConstructionOrder.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completionPercent": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CompletionPercent",
+            "rid": "ri.ConstructionOrder.completionPercent",
             "status": {
               "type": "active"
             },
@@ -1302,24 +1489,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPhaseComplete": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPhaseComplete",
-            "rid": "ri.ConstructionOrder.isPhaseComplete",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ConstructionOrder.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "phaseName": {
+          "orderCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PhaseName",
-            "rid": "ri.ConstructionOrder.phaseName",
+            "displayName": "OrderCode",
+            "rid": "ri.ConstructionOrder.orderCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "phase": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Phase",
+            "rid": "ri.ConstructionOrder.phase",
             "status": {
               "type": "active"
             },
@@ -1350,12 +1549,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sequenceIndex": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SequenceIndex",
-            "rid": "ri.ConstructionOrder.sequenceIndex",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ConstructionOrder.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1396,7 +1595,7 @@
     "EngineeringClash": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1405,11 +1604,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "zones",
+          "apiName": "constructionOrders",
           "cardinality": "MANY",
-          "displayName": "zones",
-          "linkTypeRid": "ri.EngineeringClash.clash-involves-zone.FactoryZone",
-          "objectTypeApiName": "FactoryZone",
+          "displayName": "constructionOrders",
+          "linkTypeRid": "ri.EngineeringClash.clash-affects-construction-order.ConstructionOrder",
+          "objectTypeApiName": "ConstructionOrder",
           "status": "ACTIVE"
         }
       ],
@@ -1417,7 +1616,7 @@
         "aliases": [],
         "apiName": "EngineeringClash",
         "datasources": [],
-        "description": "An engineering clash record identifying spatial conflicts between building elements, MEP systems, or structural components.",
+        "description": "A recorded clash between construction elements or MEP systems detected during the 4D construction sequence.",
         "displayName": "Engineering Clash",
         "icon": {
           "color": "#2D72D2",
@@ -1427,24 +1626,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "clashId": {
+          "affectedZoneCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ClashId",
-            "rid": "ri.EngineeringClash.clashId",
+            "displayName": "AffectedZoneCode",
+            "rid": "ri.EngineeringClash.affectedZoneCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "clashType": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ClashType",
-            "rid": "ri.EngineeringClash.clashType",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EngineeringClash.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "clashCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ClashCode",
+            "rid": "ri.EngineeringClash.clashCode",
             "status": {
               "type": "active"
             },
@@ -1463,36 +1674,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "detectedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DetectedAt",
+            "rid": "ri.EngineeringClash.detectedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.EngineeringClash.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "elementAref": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ElementAref",
-            "rid": "ri.EngineeringClash.elementAref",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "elementBref": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ElementBref",
-            "rid": "ri.EngineeringClash.elementBref",
             "status": {
               "type": "active"
             },
@@ -1547,9 +1746,45 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EngineeringClash.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EngineeringClash.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resolvedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ResolvedAt",
+            "rid": "ri.EngineeringClash.resolvedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "severity": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
             "displayName": "Severity",
             "rid": "ri.EngineeringClash.severity",
@@ -1593,7 +1828,7 @@
     "FactoryZone": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1602,29 +1837,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "robots",
+          "apiName": "stations",
           "cardinality": "MANY",
-          "displayName": "robots",
-          "linkTypeRid": "ri.FactoryZone.zone-contains-robot.AssemblyRobot",
-          "objectTypeApiName": "AssemblyRobot",
+          "displayName": "stations",
+          "linkTypeRid": "ri.FactoryZone.zone-contains-station.ProductionStation",
+          "objectTypeApiName": "ProductionStation",
           "status": "ACTIVE"
         },
         {
-          "apiName": "constructionPhase",
+          "apiName": "constructionOrder",
           "cardinality": "ONE",
-          "displayName": "constructionPhase",
+          "displayName": "constructionOrder",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ConstructionOrder.construction-phase-covers-zone.FactoryZone",
+          "linkTypeRid": "ri.ConstructionOrder.construction-order-covers-zone.FactoryZone",
           "objectTypeApiName": "ConstructionOrder",
           "status": "ACTIVE"
         },
         {
-          "apiName": "clash",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "clash",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.EngineeringClash.clash-involves-zone.FactoryZone",
-          "objectTypeApiName": "EngineeringClash",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sarutahiko-factory-to-repository-anchor.FactoryZone",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sarutahiko-factory-to-canonical-parent.FactoryZone",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1632,7 +1876,7 @@
         "aliases": [],
         "apiName": "FactoryZone",
         "datasources": [],
-        "description": "A physical zone within the Sarutahiko assembly plant, such as the chassis bay, cab shop, or paint line.",
+        "description": "A physical zone or building within the Sarutahiko assembly plant, including MEP and site layout data.",
         "displayName": "Factory Zone",
         "icon": {
           "color": "#2D72D2",
@@ -1642,12 +1886,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "ceilingHeightM": {
+          "buildingType": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CeilingHeightM",
-            "rid": "ri.FactoryZone.ceilingHeightM",
+            "displayName": "BuildingType",
+            "rid": "ri.FactoryZone.buildingType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FactoryZone.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1714,18 +1970,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "floorAreaSqM": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "FloorAreaSqM",
-            "rid": "ri.FactoryZone.floorAreaSqM",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1738,12 +1982,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "grossFloorArea": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "GrossFloorArea",
+            "rid": "ri.FactoryZone.grossFloorArea",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "isActive": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "IsActive",
             "rid": "ri.FactoryZone.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FactoryZone.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FactoryZone.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1808,7 +2088,7 @@
     "ProductionOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1817,11 +2097,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "station",
-          "cardinality": "ONE",
-          "displayName": "station",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ProductionStation.station-processes-order.ProductionOrder",
+          "apiName": "stations",
+          "cardinality": "MANY",
+          "displayName": "stations",
+          "linkTypeRid": "ri.ProductionOrder.production-order-assigned-to-station.ProductionStation",
           "objectTypeApiName": "ProductionStation",
           "status": "ACTIVE"
         }
@@ -1830,7 +2109,7 @@
         "aliases": [],
         "apiName": "ProductionOrder",
         "datasources": [],
-        "description": "A production order for a Sarutahiko Class-8 cargo truck, tracking the build from chassis to finished vehicle.",
+        "description": "An order to produce a specific quantity of Sarutahiko Class-8 cargo trucks on the assembly line.",
         "displayName": "Production Order",
         "icon": {
           "color": "#2D72D2",
@@ -1840,24 +2119,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "cabConfiguration": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CabConfiguration",
-            "rid": "ri.ProductionOrder.cabConfiguration",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "chassisSpec": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ChassisSpec",
-            "rid": "ri.ProductionOrder.chassisSpec",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProductionOrder.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1924,24 +2191,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "orderNumber": {
+          "initiatedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "OrderNumber",
-            "rid": "ri.ProductionOrder.orderNumber",
+            "displayName": "InitiatedAt",
+            "rid": "ri.ProductionOrder.initiatedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "priorityLevel": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProductionOrder.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "orderCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OrderCode",
+            "rid": "ri.ProductionOrder.orderCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "quantity": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "PriorityLevel",
-            "rid": "ri.ProductionOrder.priorityLevel",
+            "displayName": "Quantity",
+            "rid": "ri.ProductionOrder.quantity",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProductionOrder.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1960,12 +2263,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "truckVin": {
+          "truckModel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TruckVin",
-            "rid": "ri.ProductionOrder.truckVin",
+            "displayName": "TruckModel",
+            "rid": "ri.ProductionOrder.truckModel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "unitsCompleted": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "UnitsCompleted",
+            "rid": "ri.ProductionOrder.unitsCompleted",
             "status": {
               "type": "active"
             },
@@ -2006,7 +2321,7 @@
     "ProductionStation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2015,6 +2330,24 @@
       },
       "linkTypes": [
         {
+          "apiName": "zone",
+          "cardinality": "ONE",
+          "displayName": "zone",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.FactoryZone.zone-contains-station.ProductionStation",
+          "objectTypeApiName": "FactoryZone",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "productionOrder",
+          "cardinality": "ONE",
+          "displayName": "productionOrder",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ProductionOrder.production-order-assigned-to-station.ProductionStation",
+          "objectTypeApiName": "ProductionOrder",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "robot",
           "cardinality": "ONE",
           "displayName": "robot",
@@ -2022,21 +2355,13 @@
           "linkTypeRid": "ri.AssemblyRobot.robot-assigned-to-station.ProductionStation",
           "objectTypeApiName": "AssemblyRobot",
           "status": "ACTIVE"
-        },
-        {
-          "apiName": "orders",
-          "cardinality": "MANY",
-          "displayName": "orders",
-          "linkTypeRid": "ri.ProductionStation.station-processes-order.ProductionOrder",
-          "objectTypeApiName": "ProductionOrder",
-          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "ProductionStation",
         "datasources": [],
-        "description": "A station on the Sarutahiko production line where a specific assembly operation is performed.",
+        "description": "A station along the Sarutahiko truck assembly production line with schedule and capacity data.",
         "displayName": "Production Station",
         "icon": {
           "color": "#2D72D2",
@@ -2046,12 +2371,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assignedRobotCode": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AssignedRobotCode",
-            "rid": "ri.ProductionStation.assignedRobotCode",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProductionStation.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capacityPerHour": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CapacityPerHour",
+            "rid": "ri.ProductionStation.capacityPerHour",
             "status": {
               "type": "active"
             },
@@ -2070,12 +2407,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cycleTimeSec": {
+          "cycleTimeSeconds": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "CycleTimeSec",
-            "rid": "ri.ProductionStation.cycleTimeSec",
+            "displayName": "CycleTimeSeconds",
+            "rid": "ri.ProductionStation.cycleTimeSeconds",
             "status": {
               "type": "active"
             },
@@ -2130,12 +2467,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOnline": {
+          "isCalibrated": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsOnline",
-            "rid": "ri.ProductionStation.isOnline",
+            "displayName": "IsCalibrated",
+            "rid": "ri.ProductionStation.isCalibrated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastCalibratedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastCalibratedAt",
+            "rid": "ri.ProductionStation.lastCalibratedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProductionStation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProductionStation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2196,54 +2569,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sarutahikoFactoryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "sarutahikoFactoryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.sarutahiko-factory-to-repository-anchor.FactoryZone",
+          "objectTypeApiName": "FactoryZone",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "sarutahikoFactoryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "sarutahikoFactoryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.sarutahiko-factory-to-canonical-parent.FactoryZone",
+          "objectTypeApiName": "FactoryZone",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSarutahikoFactory",
-    "description": "Ontology for the Sarutahiko Class-8 cargo truck assembly plant, covering factory layout, 4D construction sequencing, robot roster, production-line scheduling, and engineering-clash management.",
-    "displayName": "Sarutahiko Cargo Truck Assembly Plant",
+    "description": "Ontology for the Sarutahiko Class-8 cargo truck assembly plant covering factory zones, construction orders, production orders, assembly robots, engineering clashes, and production stations.",
+    "displayName": "Sarutahiko Factory Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-sarutahiko-factory-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

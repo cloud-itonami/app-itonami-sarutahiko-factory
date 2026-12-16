@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FactoryZone } from './FactoryZone.js';
+import type { ConstructionOrder } from './ConstructionOrder.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,37 +17,46 @@ import type {
 
 export namespace EngineeringClash {
   export type PropertyKeys =
-    | 'clashId'
-    | 'clashType'
+    | 'affectedZoneCode'
+    | 'canonicalTargetId'
+    | 'clashCode'
     | 'createdAt'
+    | 'detectedAt'
     | 'egressPermitted'
-    | 'elementAref'
-    | 'elementBref'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isResolved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolvedAt'
     | 'severity'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly zones: FactoryZone.ObjectSet;
+    readonly constructionOrders: ConstructionOrder.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClashId'
+     *   display name: 'AffectedZoneCode'
      */
-    readonly clashId: $PropType['string'] | undefined;
+    readonly affectedZoneCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClashType'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly clashType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClashCode'
+     */
+    readonly clashCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,21 +66,15 @@ export namespace EngineeringClash {
     /**
      *   property status: active
      *
+     *   display name: 'DetectedAt'
+     */
+    readonly detectedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ElementAref'
-     */
-    readonly elementAref: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ElementBref'
-     */
-    readonly elementBref: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +102,27 @@ export namespace EngineeringClash {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolvedAt'
+     */
+    readonly resolvedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Severity'
      */
-    readonly severity: $PropType['integer'] | undefined;
+    readonly severity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface EngineeringClash extends $ObjectTypeDefinition {
     strictProps: EngineeringClash.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EngineeringClash';
-    description: 'An engineering clash record identifying spatial conflicts between building elements, MEP systems, or structural components.';
+    description: 'A recorded clash between construction elements or MEP systems detected during the 4D construction sequence.';
     displayName: 'Engineering Clash';
     icon: {
       type: 'blueprint';
@@ -153,13 +174,13 @@ export interface EngineeringClash extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      zones: $ObjectMetadata.Link<FactoryZone, true>;
+      constructionOrders: $ObjectMetadata.Link<ConstructionOrder, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,15 +189,21 @@ export interface EngineeringClash extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClashId'
+       *   display name: 'AffectedZoneCode'
        */
-      clashId: $PropertyDef<'string', 'nullable', 'single'>;
+      affectedZoneCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ClashType'
+       *   display name: 'CanonicalTargetId'
        */
-      clashType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClashCode'
+       */
+      clashCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,21 +213,15 @@ export interface EngineeringClash extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DetectedAt'
+       */
+      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ElementAref'
-       */
-      elementAref: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ElementBref'
-       */
-      elementBref: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,9 +249,27 @@ export interface EngineeringClash extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolvedAt'
+       */
+      resolvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Severity'
        */
-      severity: $PropertyDef<'integer', 'nullable', 'single'>;
+      severity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

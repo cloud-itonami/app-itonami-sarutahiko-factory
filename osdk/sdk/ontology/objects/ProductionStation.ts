@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AssemblyRobot } from './AssemblyRobot.js';
+import type { FactoryZone } from './FactoryZone.js';
 import type { ProductionOrder } from './ProductionOrder.js';
+import type { AssemblyRobot } from './AssemblyRobot.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +19,42 @@ import type {
 
 export namespace ProductionStation {
   export type PropertyKeys =
-    | 'assignedRobotCode'
+    | 'canonicalTargetId'
+    | 'capacityPerHour'
     | 'createdAt'
-    | 'cycleTimeSec'
+    | 'cycleTimeSeconds'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOnline'
+    | 'isCalibrated'
+    | 'lastCalibratedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'stationCode'
     | 'stationName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly orders: ProductionOrder.ObjectSet;
+    readonly productionOrder: $SingleLinkAccessor<ProductionOrder>;
     readonly robot: $SingleLinkAccessor<AssemblyRobot>;
+    readonly zone: $SingleLinkAccessor<FactoryZone>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssignedRobotCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assignedRobotCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapacityPerHour'
+     */
+    readonly capacityPerHour: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -52,9 +64,9 @@ export namespace ProductionStation {
     /**
      *   property status: active
      *
-     *   display name: 'CycleTimeSec'
+     *   display name: 'CycleTimeSeconds'
      */
-    readonly cycleTimeSec: $PropType['integer'] | undefined;
+    readonly cycleTimeSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +94,27 @@ export namespace ProductionStation {
     /**
      *   property status: active
      *
-     *   display name: 'IsOnline'
+     *   display name: 'IsCalibrated'
      */
-    readonly isOnline: $PropType['boolean'] | undefined;
+    readonly isCalibrated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastCalibratedAt'
+     */
+    readonly lastCalibratedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +169,7 @@ export interface ProductionStation extends $ObjectTypeDefinition {
     strictProps: ProductionStation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProductionStation';
-    description: 'A station on the Sarutahiko production line where a specific assembly operation is performed.';
+    description: 'A station along the Sarutahiko truck assembly production line with schedule and capacity data.';
     displayName: 'Production Station';
     icon: {
       type: 'blueprint';
@@ -148,14 +178,15 @@ export interface ProductionStation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      orders: $ObjectMetadata.Link<ProductionOrder, true>;
+      productionOrder: $ObjectMetadata.Link<ProductionOrder, false>;
       robot: $ObjectMetadata.Link<AssemblyRobot, false>;
+      zone: $ObjectMetadata.Link<FactoryZone, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +195,15 @@ export interface ProductionStation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssignedRobotCode'
+       *   display name: 'CanonicalTargetId'
        */
-      assignedRobotCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapacityPerHour'
+       */
+      capacityPerHour: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,9 +213,9 @@ export interface ProductionStation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CycleTimeSec'
+       *   display name: 'CycleTimeSeconds'
        */
-      cycleTimeSec: $PropertyDef<'integer', 'nullable', 'single'>;
+      cycleTimeSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +243,27 @@ export interface ProductionStation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOnline'
+       *   display name: 'IsCalibrated'
        */
-      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCalibrated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastCalibratedAt'
+       */
+      lastCalibratedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

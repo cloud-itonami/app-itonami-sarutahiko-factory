@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace logEngineeringClash {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    clashId: {
-      displayName: 'ClashId';
+    affectedZoneCode: {
+      displayName: 'AffectedZoneCode';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    clashType: {
-      displayName: 'ClashType';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    clashCode: {
+      displayName: 'ClashCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -29,23 +35,17 @@ export namespace logEngineeringClash {
       nullable: false;
       type: 'timestamp';
     };
+    detectedAt: {
+      displayName: 'DetectedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    elementAref: {
-      displayName: 'ElementAref';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    elementBref: {
-      displayName: 'ElementBref';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -71,11 +71,29 @@ export namespace logEngineeringClash {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resolvedAt: {
+      displayName: 'ResolvedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     severity: {
       displayName: 'Severity';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,20 +110,20 @@ export namespace logEngineeringClash {
   };
 
   /**
-   * Records a newly detected spatial clash between building elements with severity and element references.
+   * Records a newly detected engineering clash between construction elements or MEP systems, linking it to the affected construction order.
    */
   export interface Params {
-    readonly clashId: ActionParam.PrimitiveType<'string'>;
+    readonly affectedZoneCode?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly clashType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly clashCode: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly detectedAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly elementAref?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly elementBref?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -115,7 +133,13 @@ export namespace logEngineeringClash {
 
     readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly severity: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolvedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly severity: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace logEngineeringClash {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a newly detected spatial clash between building elements with severity and element references.
+     * Records a newly detected engineering clash between construction elements or MEP systems, linking it to the affected construction order.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: logEngineeringClash.Params,
@@ -140,30 +164,33 @@ export namespace logEngineeringClash {
 }
 
 /**
- * Records a newly detected spatial clash between building elements with severity and element references.
+ * Records a newly detected engineering clash between construction elements or MEP systems, linking it to the affected construction order.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} clashId
- * @param {ActionParam.PrimitiveType<"string">} clashType
+ * @param {ActionParam.PrimitiveType<"string">} [affectedZoneCode]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} clashCode
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} detectedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [elementAref]
- * @param {ActionParam.PrimitiveType<"string">} [elementBref]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
- * @param {ActionParam.PrimitiveType<"integer">} severity
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [resolvedAt]
+ * @param {ActionParam.PrimitiveType<"string">} severity
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface logEngineeringClash extends ActionDefinition<logEngineeringClash.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'logEngineeringClash';
-    description: 'Records a newly detected spatial clash between building elements with severity and element references.';
+    description: 'Records a newly detected engineering clash between construction elements or MEP systems, linking it to the affected construction order.';
     displayName: 'Log Engineering Clash';
     modifiedEntities: {
       EngineeringClash: {

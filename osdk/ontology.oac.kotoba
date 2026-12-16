@@ -6,61 +6,79 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-sarutahiko-factory")
   (:iri-base "https://itonami.cloud/ns/sarutahiko-factory#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :sarutahiko-factory/FactoryZone
     (:extends [:kotoba/Resource])
-    (:implements [:sarutahiko-factory/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sarutahiko-factory/entityId)
-    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/zoneCode :sarutahiko-factory/zoneName :sarutahiko-factory/floorAreaSqM :sarutahiko-factory/ceilingHeightM :sarutahiko-factory/isActive :sarutahiko-factory/commissionedAt])
-    (:invariant "Every FactoryZone must belong to exactly one SarutahikoFactoryLayout and no two zones may share the same zoneCode.")
-    (:meaning "Domain aggregate root for the physical plant layout"))
-
-  (class :sarutahiko-factory/AssemblyRobot
-    (:extends [:kotoba/Resource])
-    (:implements [:sarutahiko-factory/DomainGovernedArtifact])
-    (:primary-key :sarutahiko-factory/entityId)
-    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/robotCode :sarutahiko-factory/robotName :sarutahiko-factory/robotType :sarutahiko-factory/payloadCapacityKg :sarutahiko-factory/isOperational :sarutahiko-factory/lastMaintenanceAt])
-    (:invariant "Each AssemblyRobot must have a unique robotCode and must be assigned to at most one ProductionStation at any given time.")
-    (:meaning "Collection invariant for the robot fleet"))
-
-  (class :sarutahiko-factory/ProductionOrder
-    (:extends [:kotoba/Resource])
-    (:implements [:sarutahiko-factory/DomainGovernedArtifact])
-    (:primary-key :sarutahiko-factory/entityId)
-    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/orderNumber :sarutahiko-factory/truckVin :sarutahiko-factory/chassisSpec :sarutahiko-factory/cabConfiguration :sarutahiko-factory/priorityLevel :sarutahiko-factory/targetCompletionDate])
-    (:invariant "ConstructionOrder sequenceIndex values must form a contiguous, gap-free integer sequence starting from 1, and no two orders may share the sa")
-    (:meaning "4D playback ordering constraint"))
+    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/zoneCode :sarutahiko-factory/zoneName :sarutahiko-factory/buildingType :sarutahiko-factory/grossFloorArea :sarutahiko-factory/commissionedAt :sarutahiko-factory/isActive])
+    (:invariant "A zone must have a unique zoneCode and grossFloorArea > 0 before commissioning.")
+    (:meaning "Defines the structural and MEP layout of a factory zone within the plant."))
 
   (class :sarutahiko-factory/ConstructionOrder
     (:extends [:kotoba/Resource])
-    (:implements [:sarutahiko-factory/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sarutahiko-factory/entityId)
-    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/sequenceIndex :sarutahiko-factory/phaseName :sarutahiko-factory/plannedStartDate :sarutahiko-factory/plannedEndDate :sarutahiko-factory/actualStartDate :sarutahiko-factory/isPhaseComplete])
-    (:invariant "An EngineeringClash with severity >= 4 must be resolved before the associated ConstructionOrder phase can be marked complete.")
-    (:meaning "Governance rule for engineering clash lifecycle"))
+    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/orderCode :sarutahiko-factory/phase :sarutahiko-factory/plannedStartDate :sarutahiko-factory/plannedEndDate :sarutahiko-factory/actualStartDate :sarutahiko-factory/completionPercent])
+    (:invariant "completionPercent must be in [0, 100] and plannedEndDate must be after plannedStartDate.")
+    (:meaning "Encodes the 4D-BIM phased construction sequence for plant build-out."))
+
+  (class :sarutahiko-factory/ProductionOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sarutahiko-factory/entityId)
+    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/orderCode :sarutahiko-factory/truckModel :sarutahiko-factory/quantity :sarutahiko-factory/unitsCompleted :sarutahiko-factory/initiatedAt :sarutahiko-factory/targetCompletionDate])
+    (:invariant "unitsCompleted must be <= quantity and quantity must be > 0.")
+    (:meaning "Specifies truck production quantity, model, and schedule for the assembly line."))
+
+  (class :sarutahiko-factory/AssemblyRobot
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :sarutahiko-factory/entityId)
+    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/robotCode :sarutahiko-factory/robotType :sarutahiko-factory/assignedStation :sarutahiko-factory/operationalHours :sarutahiko-factory/lastMaintenanceAt :sarutahiko-factory/isOperational])
+    (:invariant "A robot must be assigned to exactly one station and operationalHours >= 0.")
+    (:meaning "Models the robot roster including the 積込ロボット loading robot static logistics config."))
 
   (class :sarutahiko-factory/EngineeringClash
     (:extends [:kotoba/Resource])
-    (:implements [:sarutahiko-factory/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sarutahiko-factory/entityId)
-    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/clashId :sarutahiko-factory/clashType :sarutahiko-factory/severity :sarutahiko-factory/elementAref :sarutahiko-factory/elementBref :sarutahiko-factory/isResolved])
-    (:invariant "Each ProductionStation must have a unique stationCode, and the sum of all station cycleTimeSec values must not exceed the takt time for the")
-    (:meaning "Scheduling constraint across stations"))
+    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/clashCode :sarutahiko-factory/severity :sarutahiko-factory/detectedAt :sarutahiko-factory/resolvedAt :sarutahiko-factory/affectedZoneCode :sarutahiko-factory/isResolved])
+    (:invariant "If isResolved is true then resolvedAt must be non-nil and after detectedAt.")
+    (:meaning "Records clash events detected during 4D construction sequence playback."))
 
   (class :sarutahiko-factory/ProductionStation
     (:extends [:kotoba/Resource])
-    (:implements [:sarutahiko-factory/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :sarutahiko-factory/entityId)
-    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/stationCode :sarutahiko-factory/stationName :sarutahiko-factory/cycleTimeSec :sarutahiko-factory/assignedRobotCode :sarutahiko-factory/isOnline])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A station on the Sarutahiko production line where a specific assembly operation is performed."))
+    (:required [:sarutahiko-factory/entityId :sarutahiko-factory/stationCode :sarutahiko-factory/stationName :sarutahiko-factory/cycleTimeSeconds :sarutahiko-factory/capacityPerHour :sarutahiko-factory/lastCalibratedAt :sarutahiko-factory/isCalibrated])
+    (:invariant "cycleTimeSeconds must be > 0 and capacityPerHour must be > 0.")
+    (:meaning "Defines station schedule, cycle time, and capacity along the truck assembly line."))
 
-  (relation :sarutahiko-factory/zoneContainsRobot
+  (relation :sarutahiko-factory/zoneContainsStation
     (:from :sarutahiko-factory/FactoryZone)
-    (:to :sarutahiko-factory/AssemblyRobot)
+    (:to :sarutahiko-factory/ProductionStation)
+    (:foreign-key :sarutahiko-factory/entityId))
+
+  (relation :sarutahiko-factory/constructionOrderCoversZone
+    (:from :sarutahiko-factory/ConstructionOrder)
+    (:to :sarutahiko-factory/FactoryZone)
+    (:foreign-key :sarutahiko-factory/entityId))
+
+  (relation :sarutahiko-factory/productionOrderAssignedToStation
+    (:from :sarutahiko-factory/ProductionOrder)
+    (:to :sarutahiko-factory/ProductionStation)
     (:foreign-key :sarutahiko-factory/entityId))
 
   (relation :sarutahiko-factory/robotAssignedToStation
@@ -68,49 +86,51 @@
     (:to :sarutahiko-factory/ProductionStation)
     (:foreign-key :sarutahiko-factory/entityId))
 
-  (relation :sarutahiko-factory/stationProcessesOrder
-    (:from :sarutahiko-factory/ProductionStation)
-    (:to :sarutahiko-factory/ProductionOrder)
-    (:foreign-key :sarutahiko-factory/entityId))
-
-  (relation :sarutahiko-factory/constructionPhaseCoversZone
-    (:from :sarutahiko-factory/ConstructionOrder)
-    (:to :sarutahiko-factory/FactoryZone)
-    (:foreign-key :sarutahiko-factory/entityId))
-
-  (relation :sarutahiko-factory/clashInvolvesZone
+  (relation :sarutahiko-factory/clashAffectsConstructionOrder
     (:from :sarutahiko-factory/EngineeringClash)
-    (:to :sarutahiko-factory/FactoryZone)
+    (:to :sarutahiko-factory/ConstructionOrder)
     (:foreign-key :sarutahiko-factory/entityId))
 
-  (action :sarutahiko-factory/register-assembly-robot
-    (:target :sarutahiko-factory/AssemblyRobot)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Registers a new robot into the Sarutahiko plant roster with payload capacity and operational status."))
+  (cross-relation :sarutahiko-factory/sarutahikoFactoryToRepositoryAnchor
+    (:from :sarutahiko-factory/FactoryZone)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :sarutahiko-factory/repositoryAnchorId))
 
-  (action :sarutahiko-factory/initiate-production-order
-    (:target :sarutahiko-factory/ProductionOrder)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Creates a new production order for a Sarutahiko Class-8 cargo truck with chassis and cab specifications."))
-
-  (action :sarutahiko-factory/advance-construction-phase
-    (:target :sarutahiko-factory/ConstructionOrder)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a 4D construction-sequence phase as started or completed, updating actual timestamps."))
-
-  (action :sarutahiko-factory/log-engineering-clash
-    (:target :sarutahiko-factory/EngineeringClash)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records a newly detected spatial clash between building elements with severity and element references."))
+  (cross-relation :sarutahiko-factory/sarutahikoFactoryToCanonicalParent
+    (:from :sarutahiko-factory/FactoryZone)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :sarutahiko-factory/canonicalTargetId))
 
   (action :sarutahiko-factory/commission-factory-zone
     (:target :sarutahiko-factory/FactoryZone)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Sets a factory zone to operational status and records the commissioning timestamp."))
+    (:meaning "Marks a factory zone as commissioned and sets the commissionedAt timestamp, making it available for construction and production activities."))
+
+  (action :sarutahiko-factory/initiate-production-order
+    (:target :sarutahiko-factory/ProductionOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or activates a production order for a specified quantity of Sarutahiko Class-8 cargo trucks, setting the initiatedAt timestamp."))
+
+  (action :sarutahiko-factory/register-assembly-robot
+    (:target :sarutahiko-factory/AssemblyRobot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new assembly robot into the factory roster, assigning it to a production station and marking it operational."))
+
+  (action :sarutahiko-factory/log-engineering-clash
+    (:target :sarutahiko-factory/EngineeringClash)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a newly detected engineering clash between construction elements or MEP systems, linking it to the affected construction order."))
+
+  (action :sarutahiko-factory/advance-construction-phase
+    (:target :sarutahiko-factory/ConstructionOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances the construction order to the next phase, updating the phase field and recording the actual start timestamp."))
 
 )

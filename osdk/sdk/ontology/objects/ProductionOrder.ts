@@ -17,37 +17,34 @@ import type {
 
 export namespace ProductionOrder {
   export type PropertyKeys =
-    | 'cabConfiguration'
-    | 'chassisSpec'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'orderNumber'
-    | 'priorityLevel'
+    | 'initiatedAt'
+    | 'ontologyVerificationState'
+    | 'orderCode'
+    | 'quantity'
+    | 'repositoryAnchorId'
     | 'targetCompletionDate'
-    | 'truckVin'
+    | 'truckModel'
+    | 'unitsCompleted'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly station: $SingleLinkAccessor<ProductionStation>;
+    readonly stations: ProductionStation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CabConfiguration'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cabConfiguration: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ChassisSpec'
-     */
-    readonly chassisSpec: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +78,33 @@ export namespace ProductionOrder {
     /**
      *   property status: active
      *
-     *   display name: 'OrderNumber'
+     *   display name: 'InitiatedAt'
      */
-    readonly orderNumber: $PropType['string'] | undefined;
+    readonly initiatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PriorityLevel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly priorityLevel: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OrderCode'
+     */
+    readonly orderCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Quantity'
+     */
+    readonly quantity: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +114,15 @@ export namespace ProductionOrder {
     /**
      *   property status: active
      *
-     *   display name: 'TruckVin'
+     *   display name: 'TruckModel'
      */
-    readonly truckVin: $PropType['string'] | undefined;
+    readonly truckModel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UnitsCompleted'
+     */
+    readonly unitsCompleted: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface ProductionOrder extends $ObjectTypeDefinition {
     strictProps: ProductionOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProductionOrder';
-    description: 'A production order for a Sarutahiko Class-8 cargo truck, tracking the build from chassis to finished vehicle.';
+    description: 'An order to produce a specific quantity of Sarutahiko Class-8 cargo trucks on the assembly line.';
     displayName: 'Production Order';
     icon: {
       type: 'blueprint';
@@ -153,13 +174,13 @@ export interface ProductionOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      station: $ObjectMetadata.Link<ProductionStation, false>;
+      stations: $ObjectMetadata.Link<ProductionStation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,15 +189,9 @@ export interface ProductionOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CabConfiguration'
+       *   display name: 'CanonicalTargetId'
        */
-      cabConfiguration: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ChassisSpec'
-       */
-      chassisSpec: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,15 +225,33 @@ export interface ProductionOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OrderNumber'
+       *   display name: 'InitiatedAt'
        */
-      orderNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      initiatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PriorityLevel'
+       *   display name: 'OntologyVerificationState'
        */
-      priorityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OrderCode'
+       */
+      orderCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Quantity'
+       */
+      quantity: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,9 +261,15 @@ export interface ProductionOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TruckVin'
+       *   display name: 'TruckModel'
        */
-      truckVin: $PropertyDef<'string', 'nullable', 'single'>;
+      truckModel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UnitsCompleted'
+       */
+      unitsCompleted: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
