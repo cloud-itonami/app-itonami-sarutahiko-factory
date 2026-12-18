@@ -1,0 +1,92 @@
+(ns kotoba.sarutahiko-factory.osdk.domain-bridge
+  "Domain-direct bridge for osdk/runtime.mts (AWAI-4489, codex:robotics-factory-warehouse-oac W1).
+
+  The OSDK runtime spawns this script on the kbb SCI engine, writes one JSON
+  request to stdin and reads one JSON verdict from stdout. Requests are checked
+  by the repo's own predicates against the repo's own reference plant
+  (`kotoba.sarutahiko-factory.fixtures`, loaded from resources/):
+  `construction-order/seq-contiguous?` / `unresolved-reveals` /
+  `steps-missing-robot`, `prod-order/seq-contiguous?` /
+  `stations-resolve-cells?`, `clashes/valid-clash?`, `robots/by-id` and the
+  factory zone set. Nothing is re-derived; JSON keys are the EDN keys.
+
+  Request:  {\"action\": <OSDK action api name>, \"request\": {...}}
+  Verdict:  {\"domain\" .. \"decision\" \"permit\"|\"deny\" \"violations\" [..] \"facts\" {..}}"
+  (:require [kotoba.sarutahiko-factory.fixtures :as plant]
+            [kotoba.sarutahiko-factory.factory :as factory]
+            [kotoba.sarutahiko-factory.construction-order :as co]
+            [kotoba.sarutahiko-factory.prod-order :as po]
+            [kotoba.sarutahiko-factory.robots :as robots]
+            [kotoba.sarutahiko-factory.clashes :as clashes]))
+
+(defn- verdict-of [domain violations facts]
+  {:domain domain
+   :decision (if (seq violations) "deny" "permit")
+   :violations (vec violations)
+   :facts facts})
+
+(defn- construction-verdict [{:keys [steps]}]
+  (let [f (plant/factory)
+        order {:construction-order/steps (vec steps)}
+        unresolved (co/unresolved-reveals order (factory/element-ids f))
+        missing (co/steps-missing-robot order (robots/ids (plant/robots)))]
+    (verdict-of "kotoba.sarutahiko-factory.construction-order"
+                (cond-> []
+                  (empty? steps) (conj {:rule "empty-order" :detail "a construction phase needs at least one step"})
+                  (not (co/seq-contiguous? order)) (conj {:rule "seq-not-contiguous" :detail "step/seq is not exactly 1..N"})
+                  (seq unresolved) (conj {:rule "reveal-unresolved" :detail (pr-str (sort unresolved))})
+                  (seq missing) (conj {:rule "robot-unresolved" :detail (pr-str (mapv :step/id missing))}))
+                {:steps (count steps) :programmeDays (co/programme-days order)})))
+
+(defn- production-verdict [{:keys [stations]}]
+  (let [f (plant/factory)
+        order {:prod-order/stations (vec stations)}
+        known (concat (map :id (:factory/cells f)) (map :id (:factory/loaders f)))]
+    (verdict-of "kotoba.sarutahiko-factory.prod-order"
+                (cond-> []
+                  (empty? stations) (conj {:rule "empty-line" :detail "a production order needs at least one station"})
+                  (not (po/seq-contiguous? order)) (conj {:rule "seq-not-contiguous" :detail "station/seq is not exactly 1..N"})
+                  (not (po/stations-resolve-cells? order known)) (conj {:rule "cell-unresolved" :detail (pr-str (sort (po/cells-used order)))}))
+                {:stations (count stations) :firstOp (po/first-op order) :lastOp (po/last-op order)})))
+
+(defn- zone-verdict [{:keys [zone-id]}]
+  (let [zones (set (map :id (:factory/zones (plant/factory))))]
+    (verdict-of "kotoba.sarutahiko-factory.factory :factory/zones"
+                (when-not (contains? zones zone-id)
+                  [{:rule "unknown-zone" :detail (str (pr-str zone-id) " is not a zone of " (:factory/name (plant/factory)))}])
+                {:zoneId zone-id})))
+
+(defn- robot-verdict [{:keys [robot-id]}]
+  (let [r (robots/by-id (plant/robots) robot-id)]
+    (verdict-of "kotoba.sarutahiko-factory.robots/by-id"
+                (when-not r [{:rule "unknown-robot" :detail (str (pr-str robot-id) " is not in the roster")}])
+                (when r {:robotId robot-id :process (:robot/process r) :mobile (:robot/mobile? r)}))))
+
+(defn- clash-verdict [{:keys [clash]}]
+  (verdict-of "kotoba.sarutahiko-factory.clashes/valid-clash?"
+              (cond-> []
+                (not (contains? #{"hard" "coordination"} (:clash/kind clash)))
+                (conj {:rule "clash-kind-unknown" :detail (pr-str (:clash/kind clash))})
+                (not (clashes/valid-clash? clash))
+                (conj {:rule "clash-invalid" :detail "clash/x, clash/y or clash/z is not finite"}))
+              {:clashId (:clash/id clash)}))
+
+(defn verdict [action raw-request]
+  (let [req (js->clj raw-request :keywordize-keys true)]
+    (case action
+      "advance-construction-phase" (construction-verdict req)
+      "initiate-production-order" (production-verdict req)
+      "commission-factory-zone" (zone-verdict req)
+      "register-assembly-robot" (robot-verdict req)
+      "log-engineering-clash" (clash-verdict req)
+      {:domain "none" :decision "deny"
+       :violations [{:rule "unrouted-action" :detail (str action " has no domain route")}]})))
+
+(let [fs (js/require "fs")
+      input (js/JSON.parse (.readFileSync fs 0 "utf8"))
+      out (try
+            (verdict (.-action input) (or (.-request input) #js {}))
+            (catch :default e
+              {:domain "error" :decision "deny"
+               :violations [{:rule "domain-exception" :detail (str (.-message e))}]}))]
+  (println (js/JSON.stringify (clj->js out))))
